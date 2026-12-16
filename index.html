@@ -619,6 +619,32 @@ html, body { overflow-anchor: none; }
 @media (max-width: 900px) {
   .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #000; }
 }
+@media (max-width: 900px) {
+  .builder .section-head { margin-bottom: 14px; }
+  .builder .section-head .lead { display: none; }
+  .stage-card { position: relative; top: auto; height: 34svh; min-height: 230px; box-shadow: none; grid-template-rows: auto minmax(0, 1fr); }
+  .stage-card__foot { display: none; }
+  .builder__grid { gap: 12px; }
+  .tile__name { font-size: 9.5px; }
+  .tile { flex: 0 0 68px !important; }
+  #type-desc { display: none; }
+  .chips { gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip span { height: 34px; padding: 0 11px; font-size: 12.5px; white-space: nowrap; }
+  .step__aside, .ticks, .step__note:empty { display: none; }
+  .qty output { font-size: 20px; min-width: 4em; }
+  .summary__name { font-size: 17px; }
+  .summary__meta { font-size: 12px; }
+  .panel { gap: 16px; }
+  .step { gap: 10px; }
+  .step legend, .step__label { margin-bottom: 8px; }
+  .tile__img { border-radius: 8px; }
+  .step__desc { font-size: 13.5px; }
+  .step__desc strong { font-size: 20px; }
+  .summary { padding-top: 14px; }
+  .summary__price { font-size: 28px; }
+  .builder.band { padding-bottom: 40px; }
+}
 .ig-note { margin: 0; font-size: 12.5px; color: var(--ok); text-align: center; min-height: 1.2em; }
 </style>
 </head>
@@ -801,19 +827,19 @@ html, body { overflow-anchor: none; }
             </div>
           </div>
 
-          <fieldset class="step">
+          <fieldset class="step" hidden>
             <legend><span class="step__n">02</span>Peixe</legend>
             <div class="swatches" id="fish-swatches"></div>
           </fieldset>
 
           <fieldset class="step">
-            <legend><span class="step__n">03</span>Acabamento <span class="step__aside">escolha quantos quiser</span></legend>
+            <legend><span class="step__n">02</span>Acabamento <span class="step__aside">escolha quantos quiser</span></legend>
             <div class="chips" id="top-chips"></div>
             <p class="step__note" id="top-note"></p>
           </fieldset>
 
           <div class="step">
-            <label class="step__label" for="qty"><span class="step__n">04</span>Quantidade</label>
+            <label class="step__label" for="qty"><span class="step__n">03</span>Quantidade</label>
             <div class="qty">
               <input type="range" id="qty" name="qty" min="4" max="12" step="2" value="10">
               <output id="qty-out" for="qty">10 peças</output>
