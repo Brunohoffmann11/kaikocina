@@ -1030,8 +1030,9 @@ window.KAI_CONFIG = {
 
   // Entrega
   areaEntrega: 'Areias e região, São José/SC. Mande seu endereço no WhatsApp para confirmar.',
-  tempoEntrega: '40 a 60 min',
-  taxaEntrega: 8.0,
+  tempoEntrega: '60 a 80 min',
+  // Taxa de entrega: varia conforme a região e é confirmada no WhatsApp (null = a confirmar).
+  taxaEntrega: null,
   // Mude para true se a cozinha também aceitar retirada no local (mostra a opção no pedido).
   retirada: false,
   enderecoRetirada: 'Endereço da cozinha · Areias · São José/SC',
@@ -4224,8 +4225,9 @@ var Cart = class {
     const L = ["Ol\xE1, Kai Kocina! Quero fazer um pedido:", ""];
     for (const i of this.items) L.push(`\u2022 ${i.qty}\xD7 ${i.name}${i.detail ? ` (${i.detail})` : ""}: ${brl(i.price * i.qty)}`);
     L.push("", `Subtotal: ${brl(this.subtotal())}`);
-    if (this.mode === "entrega") L.push(`Taxa de entrega: ${brl(this.fee())}`);
-    L.push(`Total: ${brl(this.subtotal() + this.fee())}`, "");
+    const tbd = this.mode === "entrega" && this.C.taxaEntrega == null;
+    if (this.mode === "entrega") L.push(tbd ? "Taxa de entrega: a confirmar (conforme a regi\xE3o)" : `Taxa de entrega: ${brl(this.fee())}`);
+    L.push(tbd ? `Total: ${brl(this.subtotal())} + taxa de entrega` : `Total: ${brl(this.subtotal() + this.fee())}`, "");
     L.push(this.mode === "entrega" ? `Entregar em: ${this.form.address.trim() || "(endere\xE7o)"}` : "Vou retirar na cozinha.");
     L.push(`Nome: ${this.form.name.trim() || "(nome)"}`, `Pagamento: ${this.form.pay}`);
     if (this.form.notes.trim()) L.push(`Observa\xE7\xF5es: ${this.form.notes.trim()}`);
@@ -4266,8 +4268,9 @@ var Cart = class {
     $("#c-address-wrap").hidden = this.mode !== "entrega";
     $("#t-sub").textContent = brl(this.subtotal());
     $("#t-fee-row").hidden = this.mode !== "entrega";
-    $("#t-fee").textContent = brl(this.fee());
-    $("#t-total").textContent = brl(this.subtotal() + this.fee());
+    const tbd2 = this.mode === "entrega" && this.C.taxaEntrega == null;
+    $("#t-fee").textContent = tbd2 ? "Conforme a regi\xE3o" : brl(this.fee());
+    $("#t-total").textContent = tbd2 ? `${brl(this.subtotal())} + taxa` : brl(this.subtotal() + this.fee());
     $("#cart-count").textContent = this.count();
     this.updateLink();
   }
@@ -4403,7 +4406,7 @@ var fmtTime = (t) => {
 function initVisit(C2) {
   $2("#info-area").textContent = C2.areaEntrega;
   $2("#info-time").textContent = C2.tempoEntrega;
-  $2("#info-fee").textContent = C2.taxaEntrega ? brl(C2.taxaEntrega) : "Gr\xE1tis";
+  $2("#info-fee").textContent = C2.taxaEntrega == null ? "Varia conforme a regi\xE3o (confirmada no WhatsApp)" : C2.taxaEntrega ? brl(C2.taxaEntrega) : "Gr\xE1tis";
   $2("#info-insta").textContent = C2.instagram;
   $2("#info-insta").href = C2.instagramUrl;
   $2("#footer-contact").textContent = `WhatsApp ${C2.whatsappLabel}`;
