@@ -659,7 +659,7 @@ html, body { overflow-anchor: none; }
 .kk-f { position: absolute; }
 .kk-top { inset: 0; transform: translateZ(var(--d)); border-radius: 6px; display: grid; place-items: center;
   background: linear-gradient(135deg, #17181b, #0a0a0b 60%); box-shadow: inset 0 0 0 1px rgba(181, 225, 250, 0.14); }
-.kk-print { display: flex; align-items: center; gap: 6%; width: 76%; color: var(--sky); }
+.kk-print { display: flex; align-items: center; gap: 6%; width: 70%; margin-top: -12%; color: var(--sky); }
 .kk-print .i { width: 26%; height: auto; flex: none; }
 .kk-print .w { width: 70%; height: auto; }
 .kk-front { left: 0; top: 100%; width: 100%; height: var(--d); transform-origin: top; transform: translateZ(var(--d)) rotateX(-90deg); background: linear-gradient(#0d0d0f, #050506); display: grid; place-items: center; }
@@ -676,6 +676,45 @@ html, body { overflow-anchor: none; }
   .kk-logo .i { width: 72px; }
   .kk-logo .w { width: 150px; }
 }
+/* caixa girando + hashi */
+.kk-show { gap: 0 !important; }
+.kk-scene { --w: clamp(280px, 34vw, 470px); --d: calc(var(--w) * 0.2); perspective: 1600px; }
+.kk-box { transform: rotateX(55deg) rotateZ(0deg); animation: kkSpin 16s linear infinite; }
+@keyframes kkSpin { to { transform: rotateX(55deg) rotateZ(360deg); } }
+.kk-float { animation: kkBob 4.5s ease-in-out infinite; position: relative; z-index: 2; }
+@keyframes kkBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+.kk-bottom { inset: 0; background: #050506; border-radius: 6px; }
+.kk-front, .kk-back { left: 0; width: 100%; height: var(--d); transform-origin: top; background: linear-gradient(#101113, #040405); display: grid; place-items: center; }
+.kk-back { top: 0; transform: translateZ(var(--d)) rotateX(-90deg); }
+.kk-left, .kk-right { top: 0; width: var(--d); height: 100%; transform-origin: left; background: linear-gradient(90deg, #0e0f11, #050506); }
+.kk-left { left: 0; transform: translateZ(var(--d)) rotateY(90deg); }
+.kk-f { box-shadow: inset 0 0 0 1px rgba(181, 225, 250, 0.10); }
+.kk-top { overflow: hidden; }
+.kk-shine { position: absolute; inset: -40%; background: linear-gradient(115deg, transparent 42%, rgba(181, 225, 250, 0.20) 50%, transparent 58%); animation: kkShine 5s ease-in-out infinite; pointer-events: none; }
+@keyframes kkShine { 0% { transform: translateX(-60%); } 55%, 100% { transform: translateX(60%); } }
+.kk-hashi { position: absolute; inset: 0; transform: translateZ(calc(var(--d) + 3px)); transform-style: preserve-3d; pointer-events: none; }
+.kk-hashi b { position: absolute; left: -10%; top: 84%; width: 124%; height: calc(var(--w) * 0.034); min-height: 7px; border-radius: 99px;
+  background: linear-gradient(90deg, #d9ecf7 0 7%, #2a1d16 7% 9%, #6b4a33 9%, #3b2a1f 70%, #1d140f); 
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  clip-path: polygon(0 0, 100% 25%, 100% 75%, 0 100%); }
+.kk-hashi b:first-child { transform: translateY(-120%) rotate(-5deg); }
+.kk-hashi b:last-child { transform: translateY(40%) rotate(-2deg); }
+.kk-glow { position: absolute; left: 50%; top: 52%; width: min(560px, 80vw); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(181, 225, 250, 0.22), rgba(181, 225, 250, 0.06) 55%, transparent 72%); animation: kkPulse 4.5s ease-in-out infinite; pointer-events: none; }
+@keyframes kkPulse { 0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.94); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); } }
+.kk-shadow { position: relative !important; left: auto !important; right: auto !important; bottom: auto !important; width: calc(var(--w, 340px) * 0.9); max-width: 70vw; height: 34px; margin-top: 28px;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.9), transparent); animation: kkShadow 4.5s ease-in-out infinite; z-index: 1; }
+@keyframes kkShadow { 0%, 100% { transform: scaleX(1); opacity: 0.9; } 50% { transform: scaleX(0.86); opacity: 0.6; } }
+.kk-orbit { position: absolute; left: 50%; top: 50%; width: min(520px, 84vw); aspect-ratio: 1; transform: translate(-50%, -50%); animation: kkOrbit 26s linear infinite; pointer-events: none; }
+.kk-orbit i { position: absolute; left: 50%; top: 50%; width: 5px; height: 8px; margin: -4px 0 0 -2.5px; border-radius: 50%; background: #efe4cf; opacity: 0.55;
+  transform: rotate(calc(var(--k) * 45deg)) translateY(calc(-1 * min(250px, 40vw))) rotate(calc(var(--k) * 30deg)); animation: kkTw 3s ease-in-out infinite; animation-delay: calc(var(--k) * -0.4s); }
+.kk-orbit i:nth-child(even) { background: var(--sky); width: 4px; height: 4px; border-radius: 50%; }
+.kk-orbit i:nth-child(1) { --k: 0; } .kk-orbit i:nth-child(2) { --k: 1; } .kk-orbit i:nth-child(3) { --k: 2; } .kk-orbit i:nth-child(4) { --k: 3; }
+.kk-orbit i:nth-child(5) { --k: 4; } .kk-orbit i:nth-child(6) { --k: 5; } .kk-orbit i:nth-child(7) { --k: 6; } .kk-orbit i:nth-child(8) { --k: 7; }
+@keyframes kkOrbit { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes kkTw { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
+@media (max-width: 900px) { .kk-scene { --w: min(58vw, 250px); } .kk-show { padding-top: 56px !important; } .hero__stage { min-height: 380px !important; } }
+@media (prefers-reduced-motion: reduce) { .kk-box { animation: none; transform: rotateX(60deg) rotateZ(-24deg); } .kk-float, .kk-shine, .kk-glow, .kk-orbit, .kk-orbit i, .kk-shadow { animation: none; } }
 .promo-link { display: inline-flex; width: max-content; max-width: 100%; justify-self: start; align-self: flex-start; align-items: center; gap: 12px; margin-top: 22px; padding: 10px 16px 10px 10px; border: 1px solid rgba(181, 225, 250, 0.28); border-radius: 999px; text-decoration: none; color: var(--sky); font-size: 14px; font-weight: 500; transition: background 0.2s; }
 .promo-link:hover { background: rgba(181, 225, 250, 0.08); }
 .promo-link b { color: #f08a5d; font-weight: 700; }
@@ -797,13 +836,19 @@ html, body { overflow-anchor: none; }
       </div>
       <div class="hero__stage" id="hero-stage">
         <div class="stage-glow"></div>
-        <div class="kk-show" role="img" aria-label="Logo Kai Kocina e a caixa de delivery Kai Kocina">
-          <div class="kk-logo"><svg class="i" viewBox="0 0 289.5 274.4" aria-hidden="true"><use href="#kk-icon"/></svg><svg class="w" viewBox="0 0 596.3 81.6" aria-hidden="true"><use href="#kk-word"/></svg></div>
-          <div class="kk-scene"><div class="kk-box">
+        <div class="kk-show" role="img" aria-label="Caixa de delivery Kai Kocina girando com um hashi sobre a tampa">
+          <div class="kk-glow"></div>
+          <div class="kk-orbit"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="kk-float"><div class="kk-scene"><div class="kk-box">
+            <div class="kk-f kk-bottom"></div>
+            <div class="kk-f kk-back"></div>
+            <div class="kk-f kk-left"></div>
             <div class="kk-f kk-front"><span><svg class="w" viewBox="0 0 596.3 81.6" aria-hidden="true"><use href="#kk-word"/></svg></span></div>
             <div class="kk-f kk-right"></div>
-            <div class="kk-f kk-top"><div class="kk-print"><svg class="i" viewBox="0 0 289.5 274.4" aria-hidden="true"><use href="#kk-icon"/></svg><svg class="w" viewBox="0 0 596.3 81.6" aria-hidden="true"><use href="#kk-word"/></svg></div></div>
-          </div><div class="kk-shadow"></div></div>
+            <div class="kk-f kk-top"><div class="kk-print"><svg class="i" viewBox="0 0 289.5 274.4" aria-hidden="true"><use href="#kk-icon"/></svg><svg class="w" viewBox="0 0 596.3 81.6" aria-hidden="true"><use href="#kk-word"/></svg></div><div class="kk-shine"></div></div>
+            <div class="kk-hashi"><b></b><b></b></div>
+          </div></div></div>
+          <div class="kk-shadow"></div>
         </div>
       </div>
     </div>
