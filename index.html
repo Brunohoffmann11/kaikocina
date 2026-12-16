@@ -171,7 +171,7 @@ h2.display { font-size: var(--fs-h2); }
 .mnav__cta { margin-top: auto; display: grid; gap: 10px; }
 
 /* ---------- hero ---------- */
-.hero { position: relative; height: 430vh; background: var(--night); }
+.hero { position: relative; height: 430vh; height: 430svh; background: var(--night); }
 .hero__pin {
   position: sticky; top: calc(env(safe-area-inset-top, 0px) + var(--nav-h));
   height: calc(100svh - var(--nav-h) - env(safe-area-inset-top, 0px));
@@ -217,7 +217,7 @@ h2.display { font-size: var(--fs-h2); }
 .is-3d .stage-fallback { display: none; }
 
 @media (max-width: 900px) {
-  .hero { height: 400vh; }
+  .hero { height: 400vh; height: 400svh; }
   .hero__pin { grid-template-columns: 1fr; grid-template-rows: minmax(0, 54%) auto; min-height: 0; }
   .hero__stage { grid-row: 1; }
   .hero__copy { grid-row: 2; justify-content: flex-start; padding: 18px var(--gutter-r) 18px var(--gutter-l); gap: 16px; background: linear-gradient(0deg, var(--night) 88%, rgba(0, 0, 0, 0)); }
@@ -250,7 +250,7 @@ section[id] { scroll-margin-top: calc(var(--nav-h) + env(safe-area-inset-top, 0p
 .builder__grid { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: clamp(20px, 2.6vw, 40px); align-items: start; }
 .stage-card {
   position: sticky; top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 20px);
-  height: min(74vh, 700px); min-height: 460px;
+  height: min(74vh, 700px); height: min(74svh, 700px); min-height: 460px;
   display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
   border: 1px solid var(--line); border-radius: var(--radius);
   background: radial-gradient(80% 70% at 50% 45%, #121a24 0%, #050607 75%); overflow: hidden;
@@ -616,11 +616,8 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 .card__old { display: block; font-family: var(--sans); font-size: 13px; color: var(--ink-3); }
 html, body { overflow-anchor: none; }
 @supports (overflow: clip) { body { overflow-x: clip; } }
-.stage-card { transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; contain: layout paint; }
-.stage-card__view canvas { transform: translateZ(0); }
 @media (max-width: 900px) {
   .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #000; }
-  .stage-card { will-change: transform; }
 }
 .ig-note { margin: 0; font-size: 12.5px; color: var(--ok); text-align: center; min-height: 1.2em; }
 </style>
@@ -4882,6 +4879,9 @@ new IntersectionObserver((es) => es.forEach((en) => {
 }), { rootMargin: "400px 0px" }).observe($4("#cardapio"));
 var last = performance.now();
 var skip = false;
+var coarse = matchMedia("(pointer: coarse)").matches;
+var lastScrollT = 0;
+window.addEventListener("scroll", () => { lastScrollT = performance.now(); }, { passive: true });
 function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1e3);
   last = now;
@@ -4893,7 +4893,8 @@ function loop(now) {
       if (!skip) hero.frame(dt);
       else hero.t += dt;
     }
-    if (builder && builderVisible) builder.frame(dt);
+    const scrolling = coarse && now - lastScrollT < 180 && !(builder && builder.orbit && builder.orbit.dragging);
+    if (builder && builderVisible && !scrolling) builder.frame(dt);
   }
   requestAnimationFrame(loop);
 }
