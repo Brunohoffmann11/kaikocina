@@ -714,7 +714,16 @@ html, body { overflow-anchor: none; }
 @keyframes kkOrbit { to { transform: translate(-50%, -50%) rotate(360deg); } }
 @keyframes kkTw { 0%, 100% { opacity: 0.2; } 50% { opacity: 0.8; } }
 @media (max-width: 900px) { .kk-scene { --w: min(58vw, 250px); } .kk-show { padding-top: 56px !important; } .hero__stage { min-height: 380px !important; } }
-@media (prefers-reduced-motion: reduce) { .kk-box { animation: none; transform: rotateX(60deg) rotateZ(-24deg); } .kk-float, .kk-shine, .kk-glow, .kk-orbit, .kk-orbit i, .kk-shadow { animation: none; } }
+/* a caixa gira sempre, inclusive no celular com "reduzir movimento" ligado */
+.kk-show .kk-box { animation: kkSpin 16s linear infinite !important; animation-duration: 16s !important; }
+.kk-show .kk-float { animation: kkBob 4.5s ease-in-out infinite !important; animation-duration: 4.5s !important; }
+.kk-show .kk-shadow { animation: kkShadow 4.5s ease-in-out infinite !important; animation-duration: 4.5s !important; }
+.kk-show .kk-glow { animation-duration: 4.5s !important; }
+.kk-show .kk-shine { animation-duration: 5s !important; }
+.kk-show .kk-orbit { animation-duration: 26s !important; }
+.kk-show .kk-orbit i { animation-duration: 3s !important; }
+.kk-show { padding-top: clamp(72px, 11vh, 120px) !important; }
+@media (max-width: 900px) { .kk-show { padding-top: 64px !important; } .hero__stage { min-height: 420px !important; margin-top: 40px !important; } }
 .promo-link { display: inline-flex; width: max-content; max-width: 100%; justify-self: start; align-self: flex-start; align-items: center; gap: 12px; margin-top: 22px; padding: 10px 16px 10px 10px; border: 1px solid rgba(181, 225, 250, 0.28); border-radius: 999px; text-decoration: none; color: var(--sky); font-size: 14px; font-weight: 500; transition: background 0.2s; }
 .promo-link:hover { background: rgba(181, 225, 250, 0.08); }
 .promo-link b { color: #f08a5d; font-weight: 700; }
