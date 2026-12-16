@@ -614,6 +614,14 @@ input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius
 @keyframes kkRise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 .card__desc { white-space: pre-line; }
 .card__old { display: block; font-family: var(--sans); font-size: 13px; color: var(--ink-3); }
+html, body { overflow-anchor: none; }
+@supports (overflow: clip) { body { overflow-x: clip; } }
+.stage-card { transform: translateZ(0); -webkit-backface-visibility: hidden; backface-visibility: hidden; contain: layout paint; }
+.stage-card__view canvas { transform: translateZ(0); }
+@media (max-width: 900px) {
+  .nav { -webkit-backdrop-filter: none; backdrop-filter: none; background: #000; }
+  .stage-card { will-change: transform; }
+}
 .ig-note { margin: 0; font-size: 12.5px; color: var(--ok); text-align: center; min-height: 1.2em; }
 </style>
 </head>
@@ -4612,7 +4620,7 @@ var clamp2 = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 var small = matchMedia("(max-width: 900px)").matches;
 var lowEnd = small || (navigator.hardwareConcurrency || 4) <= 4 || (navigator.deviceMemory || 8) <= 4;
-var Q2 = lowEnd ? { q: 0.8, shadow: 2048, dpr: 2 } : { q: 1.3, shadow: 4096, dpr: 2.5 };
+var Q2 = small ? { q: 0.6, shadow: 1024, dpr: 1.5 } : lowEnd ? { q: 0.8, shadow: 2048, dpr: 2 } : { q: 1.3, shadow: 4096, dpr: 2.5 };
 setQuality(Q2.q);
 var GL = (() => {
   try {
@@ -4865,6 +4873,8 @@ new IntersectionObserver((es) => es.forEach((en) => {
 }), { rootMargin: "0px" }).observe(heroSec);
 new IntersectionObserver((es) => es.forEach((en) => {
   builderVisible = en.isIntersecting;
+}), { rootMargin: "0px" }).observe($4("#monte"));
+new IntersectionObserver((es) => es.forEach((en) => {
   if (en.isIntersecting) startBuilder();
 }), { rootMargin: "600px 0px" }).observe($4("#monte"));
 new IntersectionObserver((es) => es.forEach((en) => {
