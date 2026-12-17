@@ -65,6 +65,15 @@ body.modal-open { overflow: hidden; }
 @keyframes mFade { from { opacity: 0; } }
 @keyframes mUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 @media (max-width: 640px) { .mgrid { grid-template-columns: minmax(0, 1fr); } .modal { align-items: end; padding: 0; } .modal__box { border-radius: 18px 18px 0 0; max-height: 88svh; padding: 22px 16px calc(16px + env(safe-area-inset-bottom)); } .modal__foot .btn { flex: 1; } }
+.xfeat { grid-template-columns: minmax(0, 560px) !important; }
+.xfeat .x { grid-template-columns: 120px minmax(0, 1fr); padding: 16px; border-color: rgba(181, 225, 250, 0.35); }
+.xfeat .x__img { width: 120px; height: 120px; }
+.xfeat .x__n { font-family: var(--serif); font-weight: 500; font-size: 22px; }
+.xfeat .x__d { -webkit-line-clamp: 3; font-size: 13px; }
+.xfeat .x__p { font-size: 18px; }
+.xmore { margin-top: 18px; }
+#mgrid-more { margin-top: 16px; }
+@media (max-width: 640px) { .xfeat .x { grid-template-columns: 92px minmax(0, 1fr); } .xfeat .x__img { width: 92px; height: 92px; } .xmore { width: 100%; } }
 .combo-sec { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(181, 225, 250, 0.07), transparent 70%); }
 .xskip { margin-top: 18px; }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -262,7 +271,9 @@ footer a { color: var(--sky); text-decoration: none; }
       <p class="eyebrow">Passo 3 · Opcional</p>
       <h2>Vai um combinado junto?</h2>
       <p class="sub">Aproveite a mesma entrega e leve um combinado com os seus temakis.</p>
-      <div class="xgrid" id="mgrid"></div>
+      <div class="xgrid xfeat" id="mgrid"></div>
+      <button type="button" class="btn btn--ghost xmore" id="more-btn" aria-expanded="false" aria-controls="mgrid-more">Ver combinados maiores</button>
+      <div class="xgrid" id="mgrid-more" hidden></div>
       <div class="xskip"><a href="#pedido">Seguir para o pedido →</a></div>
     </div>
   </section>
@@ -409,7 +420,8 @@ function renderExtras() {
     </div>`;
   };
   $("#xgrid").innerHTML = EXTRAS.filter((x) => x.cat === "bebidas").map(card).join("");
-  $("#mgrid").innerHTML = EXTRAS.filter((x) => x.cat === "combinados").map(card).join("");
+  $("#mgrid").innerHTML = EXTRAS.filter((x) => x.id === "individual").map(card).join("");
+  $("#mgrid-more").innerHTML = EXTRAS.filter((x) => x.cat === "combinados" && x.id !== "individual").map(card).join("");
 }
 
 const onExtra = (e) => {
@@ -423,6 +435,13 @@ const onExtra = (e) => {
 };
 $("#xgrid").addEventListener("click", onExtra);
 $("#mgrid").addEventListener("click", onExtra);
+$("#mgrid-more").addEventListener("click", onExtra);
+$("#more-btn").addEventListener("click", () => {
+  const box = $("#mgrid-more"), open = box.hidden;
+  box.hidden = !open;
+  $("#more-btn").setAttribute("aria-expanded", String(open));
+  $("#more-btn").textContent = open ? "Ocultar combinados maiores" : "Ver combinados maiores";
+});
 $("#items").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-k]"); if (!b || b.disabled) return;
   const i = items[+b.dataset.k];
