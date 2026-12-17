@@ -4323,15 +4323,18 @@ var Cart = class {
     return null;
   }
   message() {
-    const L = ["Ol\xE1, Kai Kocina! Quero fazer um pedido:", ""];
-    for (const i of this.items) L.push(`\u2022 ${i.qty}\xD7 ${i.name}${i.detail ? ` (${i.detail})` : ""}: ${brl(i.price * i.qty)}`);
-    L.push("", `Subtotal: ${brl(this.subtotal())}`);
-    const tbd = this.mode === "entrega" && this.C.taxaEntrega == null;
-    if (this.mode === "entrega") L.push(tbd ? "Taxa de entrega: a confirmar (conforme a regi\xE3o)" : `Taxa de entrega: ${brl(this.fee())}`);
-    L.push(tbd ? `Total: ${brl(this.subtotal())} + taxa de entrega` : `Total: ${brl(this.subtotal() + this.fee())}`, "");
-    L.push(this.mode === "entrega" ? `Entregar em: ${this.form.address.trim() || "(endere\xE7o)"}` : "Vou retirar na cozinha.");
-    L.push(`Nome: ${this.form.name.trim() || "(nome)"}`, `Pagamento: ${this.form.pay}`);
-    if (this.form.notes.trim()) L.push(`Observa\xE7\xF5es: ${this.form.notes.trim()}`);
+    const ent = this.mode === "entrega";
+    const tbd = ent && this.C.taxaEntrega == null;
+    const L = ["Olá, Kai Kocina! 🍣", "Quero fazer um pedido:", ""];
+    L.push("*🧾 PEDIDO*");
+    for (const i of this.items) L.push(`• ${i.qty}× ${i.name}${i.detail ? ` (${i.detail})` : ""} — ${brl(i.price * i.qty)}`);
+    L.push("", "*💰 VALORES*", `Subtotal: ${brl(this.subtotal())}`);
+    if (ent) L.push(tbd ? "Taxa de entrega: a confirmar (conforme a região)" : `Taxa de entrega: ${brl(this.fee())}`);
+    L.push(tbd ? `*Total: ${brl(this.subtotal())} + taxa de entrega*` : `*Total: ${brl(this.subtotal() + this.fee())}*`);
+    L.push("", ent ? "*📍 ENTREGA*" : "*📍 RETIRADA*", `Nome: ${this.form.name.trim() || "(nome)"}`);
+    L.push(ent ? `Endereço: ${this.form.address.trim() || "(endereço)"}` : "Vou retirar na cozinha.");
+    L.push("", "*💳 PAGAMENTO*", this.form.pay);
+    if (this.form.notes.trim()) L.push("", "*📝 OBSERVAÇÕES*", this.form.notes.trim());
     return L.join("\n");
   }
   updateLink() {
