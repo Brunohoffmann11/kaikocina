@@ -28,6 +28,28 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .wrap { width: min(1120px, 100% - 40px); margin-inline: auto; }
 
 /* topo */
+/* adicionais */
+.xtabs { display: inline-flex; border: 1px solid var(--line2); border-radius: 999px; padding: 4px; margin-bottom: 20px; }
+.xtabs button { border: 0; background: transparent; padding: 10px 20px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.xtabs button[aria-selected="true"] { background: var(--sky); color: #031018; }
+.xgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.x { display: grid; grid-template-columns: 76px 1fr; gap: 14px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.x.on { border-color: rgba(181, 225, 250, 0.5); }
+.x__img { width: 76px; height: 76px; border-radius: 10px; overflow: hidden; background: #111214; display: grid; place-items: center; }
+.x__img img { width: 100%; height: 100%; object-fit: cover; }
+.x__img img.contain { object-fit: contain; padding: 4px; }
+.x__n { font-weight: 600; line-height: 1.25; }
+.x__s { color: var(--mute); font-size: 13px; }
+.x__d { color: var(--mute); font-size: 12px; line-height: 1.4; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.x__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.x__p { font-weight: 700; }
+.x__p s { color: var(--mute); font-weight: 400; font-size: 12px; margin-right: 6px; }
+.x__add { white-space: nowrap; flex: none; border: 1px solid var(--line2); background: transparent; color: var(--sky); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.x__add:hover { background: rgba(181, 225, 250, 0.08); }
+.xskip { margin-top: 18px; }
+.xskip a { color: var(--sky); font-weight: 600; text-decoration: none; }
+@media (max-width: 1000px) { .xgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .xgrid { grid-template-columns: 1fr; } }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sky); }
@@ -207,15 +229,29 @@ footer a { color: var(--sky); text-decoration: none; }
     </div>
   </section>
 
+  <section class="sec" id="extras">
+    <div class="wrap">
+      <p class="eyebrow">Passo 2 · Opcional</p>
+      <h2>Quer completar o pedido?</h2>
+      <p class="sub">Adicione uma bebida ou um combinado junto com os temakis. Se não quiser, é só seguir para o pedido.</p>
+      <div class="xtabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-xt="bebidas">Bebidas</button>
+        <button type="button" role="tab" aria-selected="false" data-xt="combinados">Combinados</button>
+      </div>
+      <div class="xgrid" id="xgrid"></div>
+      <p class="xskip"><a href="#pedido">Seguir para o pedido →</a></p>
+    </div>
+  </section>
+
   <section class="sec" id="pedido">
     <div class="wrap">
-      <p class="eyebrow">Passo 2</p>
+      <p class="eyebrow">Passo 3</p>
       <h2>Seu pedido</h2>
       <p class="sub">Confira, preencha os dados e envie. A gente confirma tudo no WhatsApp.</p>
       <div class="order">
         <div class="box">
           <h3>Itens</h3>
-          <p class="empty" id="empty">Nenhum temaki ainda. Escolha acima.</p>
+          <p class="empty" id="empty">Nenhum item ainda. Escolha seu temaki acima.</p>
           <ul class="items" id="items"></ul>
           <div class="tot" id="tot" hidden>
             <div><span>Subtotal</span><span id="t-sub">R$ 0,00</span></div>
@@ -276,7 +312,7 @@ document.querySelectorAll(".card").forEach((card) => {
     }
     const key = name + "|" + detail;
     const ex = items.find((i) => i.key === key);
-    if (ex) ex.qty += qty; else items.push({ key, name, detail, qty });
+    if (ex) ex.qty += qty; else items.push({ key, name, detail, qty, price: PRECO });
     msg.textContent = `${qty}× adicionado ao pedido` + (detail ? ` (${detail})` : "");
     clearTimeout(card._t); card._t = setTimeout(() => (msg.textContent = ""), 2600);
     qty = 1; qv.textContent = 1;
@@ -286,9 +322,12 @@ document.querySelectorAll(".card").forEach((card) => {
 
 function message() {
   const n = $("#f-name").value.trim(), a = $("#f-addr").value.trim(), o = $("#f-notes").value.trim();
-  const sub = items.reduce((s, i) => s + i.qty * PRECO, 0);
+  const sub = items.reduce((s, i) => s + i.qty * i.price, 0);
   const L = ["Olá, Kai Kocina! Quero pedir na Semana do Temaki:", ""];
-  items.forEach((i) => L.push(`• ${i.qty}× ${i.name}${i.detail ? ` (${i.detail})` : ""}: ${brl(i.qty * PRECO)}`));
+  const ext = items.filter((i) => i.extra), tem = items.filter((i) => !i.extra);
+  const line = (i) => L.push(`• ${i.qty}× ${i.name}${i.detail ? ` (${i.detail})` : ""}: ${brl(i.qty * i.price)}`);
+  tem.forEach(line);
+  if (ext.length) { if (tem.length) L.push("", "Adicionais:"); ext.forEach(line); }
   L.push("", `Subtotal: ${brl(sub)}`, "Taxa de entrega: a confirmar (conforme a região)", `Total: ${brl(sub)} + taxa de entrega`, "");
   L.push(`Entregar em: ${a || "(endereço)"}`, `Nome: ${n || "(nome)"}`, `Pagamento: ${$("#f-pay").value}`);
   if (o) L.push(`Observações: ${o}`);
@@ -300,12 +339,13 @@ function render() {
   $("#empty").hidden = has; $("#tot").hidden = !has;
   $("#items").innerHTML = items.map((i, k) => `
     <li class="item">
-      <span class="item__n">${i.name}</span><span class="item__p">${brl(i.qty * PRECO)}</span>
-      <span class="item__d">${i.detail || "Salmão"}</span>
+      <span class="item__n">${i.name}</span><span class="item__p">${brl(i.qty * i.price)}</span>
+      <span class="item__d">${i.detail || i.sub || "Salmão"}</span>
       <span class="item__s mini" role="group" aria-label="Quantidade"><button type="button" data-k="${k}" data-d="-1" aria-label="Remover um">−</button><span>${i.qty}</span><button type="button" data-k="${k}" data-d="1" aria-label="Adicionar um">+</button></span>
     </li>`).join("");
-  const sub = items.reduce((s, i) => s + i.qty * PRECO, 0);
+  const sub = items.reduce((s, i) => s + i.qty * i.price, 0);
   const count = items.reduce((s, i) => s + i.qty, 0);
+  renderExtras();
   $("#t-sub").textContent = brl(sub);
   $("#t-tot").textContent = `${brl(sub)} + taxa`;
   const send = $("#send");
@@ -313,8 +353,38 @@ function render() {
   send.href = has ? `https://wa.me/${WA}?text=${encodeURIComponent(message())}` : "#";
   $("#bar").classList.toggle("on", has);
   document.body.classList.toggle("has-bar", has);
-  $("#bar-btn").textContent = `Ver pedido · ${count} temaki${count > 1 ? "s" : ""} · ${brl(sub)}`;
+  $("#bar-btn").textContent = `Ver pedido · ${count} ${count > 1 ? "itens" : "item"} · ${brl(sub)}`;
 }
+const EXTRAS = [{"id": "coca-zero-lata", "cat": "bebidas", "nome": "Coca-Cola Zero Lata", "porcao": "350 ml", "preco": 8.9, "foto": "coca-zero-lata.webp", "src": "/temaki/extras/coca-zero-lata.webp"}, {"id": "coca-zero-600", "cat": "bebidas", "nome": "Coca-Cola Sem Açúcar 600ml", "porcao": "Garrafa 600 ml", "preco": 12.9, "foto": "coca-zero-600.webp", "src": "/temaki/extras/coca-zero-600.webp"}, {"id": "coca-lata", "cat": "bebidas", "nome": "Coca-Cola Lata", "porcao": "350 ml", "preco": 8.9, "foto": "coca-lata.webp", "src": "/temaki/extras/coca-lata.webp"}, {"id": "coca-600", "cat": "bebidas", "nome": "Coca-Cola 600ml", "porcao": "Garrafa 600 ml", "preco": 12.9, "foto": "coca-600.webp", "src": "/temaki/extras/coca-600.webp"}, {"id": "agua-sem-gas", "cat": "bebidas", "nome": "Água sem gás", "porcao": "Garrafa", "preco": 5.0, "foto": "agua-sem-gas.webp", "src": "/temaki/extras/agua-sem-gas.webp"}, {"id": "agua-com-gas", "cat": "bebidas", "nome": "Água com gás", "porcao": "Garrafa", "preco": 5.0, "foto": "agua-com-gas.webp", "src": "/temaki/extras/agua-com-gas.webp"}, {"id": "combo-20", "cat": "combinados", "nome": "Combinado 20 peças", "porcao": "20 peças", "preco": 69.9, "foto": "combo20.jpg", "desc": "8 Uramakis Philadelphia · 4 Niguiris de salmão · 4 Joes de salmão · 4 Sashimis de salmão", "src": "/temaki/extras/combo20.jpg"}, {"id": "individual", "cat": "combinados", "nome": "Combo Individual", "porcao": "12 peças + temaki", "preco": 57.9, "foto": "individual.jpg", "desc": "4 Uramakis Philadelphia · 4 Niguiris de salmão · 2 Hossomakis de salmão · 1 Temaki Philadelphia", "src": "/temaki/extras/individual.jpg"}, {"id": "tradicional", "cat": "combinados", "nome": "Combinado Tradicional", "porcao": "30 peças", "preco": 79.9, "foto": "tradicional.jpg", "desc": "10 Uramakis Philadelphia · 5 Uramakis Califórnia · 5 Hossomakis de salmão · 4 Niguiris de salmão · 6 Sashimis de salmão", "src": "/temaki/extras/tradicional.jpg"}, {"id": "casal-premium", "cat": "combinados", "nome": "Combinado Casal Premium", "porcao": "40 peças", "preco": 139.9, "foto": "casal-premium.jpg", "desc": "10 Uramakis Philadelphia · 5 Niguiris de salmão · 5 Joes de salmão · 5 Hossomakis de salmão · 5 Sashimis · 5 Uramakis Philadelphia Misto · 5 Gunkans de salmão", "src": "/temaki/extras/casal-premium.jpg"}, {"id": "especial", "cat": "combinados", "nome": "Combinado Especial", "porcao": "60 peças", "preco": 179.9, "antes": 189.9, "foto": "especial.jpg", "desc": "10 Uramakis Philadelphia · 10 Uramakis Skin · 10 Sashimis · 5 Niguiris de salmão · 5 Niguiris de skin · 5 Joes de salmão · 5 Hossomakis Philadelphia · 10 Hot Philadelphia", "src": "/temaki/extras/especial.jpg"}];
+let xtab = "bebidas";
+function renderExtras() {
+  $("#xgrid").innerHTML = EXTRAS.filter((x) => x.cat === xtab).map((x) => {
+    const it = items.find((i) => i.key === "x|" + x.id);
+    const q = it ? it.qty : 0;
+    const ctl = q
+      ? `<span class="mini" role="group" aria-label="Quantidade de ${x.nome}"><button type="button" data-x="${x.id}" data-d="-1" aria-label="Remover um">−</button><span>${q}</span><button type="button" data-x="${x.id}" data-d="1" aria-label="Adicionar um">+</button></span>`
+      : `<button type="button" class="x__add" data-x="${x.id}" data-d="1">+ Adicionar</button>`;
+    return `<div class="x${q ? " on" : ""}">
+      <div class="x__img"><img class="${x.cat === "bebidas" ? "contain" : ""}" src="${x.src}" alt="" loading="lazy"></div>
+      <div><div class="x__n">${x.nome}</div><div class="x__s">${x.porcao}</div>${x.desc ? `<div class="x__d">${x.desc}</div>` : ""}
+      <div class="x__row"><span class="x__p">${x.antes ? `<s>${brl(x.antes)}</s>` : ""}${brl(x.preco)}</span>${ctl}</div></div>
+    </div>`;
+  }).join("");
+}
+document.querySelectorAll("[data-xt]").forEach((b) => b.addEventListener("click", () => {
+  xtab = b.dataset.xt;
+  document.querySelectorAll("[data-xt]").forEach((t) => t.setAttribute("aria-selected", String(t === b)));
+  renderExtras();
+}));
+$("#xgrid").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-x]"); if (!b) return;
+  const x = EXTRAS.find((z) => z.id === b.dataset.x), key = "x|" + x.id;
+  let it = items.find((i) => i.key === key);
+  if (!it) { it = { key, name: x.nome, detail: "", sub: x.porcao, qty: 0, price: x.preco, extra: true }; items.push(it); }
+  it.qty += Number(b.dataset.d);
+  if (it.qty <= 0) items.splice(items.indexOf(it), 1);
+  render();
+});
 $("#items").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-k]"); if (!b) return;
   const i = items[+b.dataset.k]; i.qty += Number(b.dataset.d);
