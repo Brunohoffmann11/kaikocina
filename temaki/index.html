@@ -41,7 +41,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .x__n { font-weight: 600; line-height: 1.25; }
 .x__s { color: var(--mute); font-size: 13px; }
 .x__d { color: var(--mute); font-size: 12px; line-height: 1.4; margin-top: 4px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.x__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.x__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-top: 8px; }
 .x__p { font-weight: 700; }
 .x__p s { color: var(--mute); font-weight: 400; font-size: 12px; margin-right: 6px; }
 .x__add { white-space: nowrap; flex: none; border: 1px solid var(--line2); background: transparent; color: var(--sky); border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
@@ -65,6 +65,8 @@ body.modal-open { overflow: hidden; }
 @keyframes mFade { from { opacity: 0; } }
 @keyframes mUp { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
 @media (max-width: 640px) { .mgrid { grid-template-columns: minmax(0, 1fr); } .modal { align-items: end; padding: 0; } .modal__box { border-radius: 18px 18px 0 0; max-height: 88svh; padding: 22px 16px calc(16px + env(safe-area-inset-bottom)); } .modal__foot .btn { flex: 1; } }
+.combo-sec { background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(181, 225, 250, 0.07), transparent 70%); }
+.xskip { margin-top: 18px; }
 .top { position: sticky; top: 0; z-index: 20; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; height: 64px; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--sky); }
@@ -251,13 +253,23 @@ footer a { color: var(--sky); text-decoration: none; }
       <h2>Que tal uma bebida?</h2>
       <p class="sub">Adicione junto com os temakis. Se não quiser, é só seguir para o pedido.</p>
       <div class="xgrid" id="xgrid"></div>
-      <div class="xskip"><button type="button" class="btn btn--ghost" data-open-combo>Ver combinados</button><a href="#pedido">Seguir para o pedido →</a></div>
+      
+    </div>
+  </section>
+
+  <section class="sec combo-sec" id="combinados">
+    <div class="wrap">
+      <p class="eyebrow">Passo 3 · Opcional</p>
+      <h2>Vai um combinado junto?</h2>
+      <p class="sub">Aproveite a mesma entrega e leve um combinado com os seus temakis.</p>
+      <div class="xgrid" id="mgrid"></div>
+      <div class="xskip"><a href="#pedido">Seguir para o pedido →</a></div>
     </div>
   </section>
 
   <section class="sec" id="pedido">
     <div class="wrap">
-      <p class="eyebrow">Passo 3</p>
+      <p class="eyebrow">Passo 4</p>
       <h2>Seu pedido</h2>
       <p class="sub">Confira, preencha os dados e envie. A gente confirma tudo no WhatsApp.</p>
       <div class="order">
@@ -293,18 +305,6 @@ footer a { color: var(--sky); text-decoration: none; }
   </div>
 </footer>
 
-<div class="modal" id="combo-modal" hidden>
-  <div class="modal__bg" data-close></div>
-  <div class="modal__box" role="dialog" aria-modal="true" aria-labelledby="combo-title">
-    <button type="button" class="modal__x" data-close aria-label="Fechar">×</button>
-    <p class="eyebrow">Opcional</p>
-    <h2 id="combo-title">Vai um combinado junto?</h2>
-    <p class="sub">Aproveite a entrega e leve um combinado com os seus temakis.</p>
-    <div class="mgrid" id="mgrid"></div>
-    <div class="modal__foot"><button type="button" class="btn btn--ghost" data-close id="combo-no">Não, obrigado</button><button type="button" class="btn btn--sky" data-close id="combo-ok">Continuar</button></div>
-  </div>
-</div>
-
 <div class="bar" id="bar"><a class="btn btn--sky" href="#pedido" id="bar-btn">Ver pedido</a></div>
 
 <script>
@@ -315,7 +315,7 @@ const items = [];
 const LIMITE = 2;
 const temCount = () => items.filter((i) => !i.extra).reduce((s, i) => s + i.qty, 0);
 const left = () => Math.max(0, LIMITE - temCount());
-let comboShown = false;
+
 const $ = (q, r = document) => r.querySelector(q);
 
 document.querySelectorAll(".card").forEach((card) => {
@@ -347,7 +347,6 @@ document.querySelectorAll(".card").forEach((card) => {
     clearTimeout(card._t); card._t = setTimeout(() => (msg.textContent = ""), 2600);
     qty = 1; qv.textContent = 1;
     render();
-    if (!comboShown) { comboShown = true; setTimeout(openCombo, 700); }
   });
   card._sync = () => {
     const l = left();
@@ -411,18 +410,7 @@ function renderExtras() {
   };
   $("#xgrid").innerHTML = EXTRAS.filter((x) => x.cat === "bebidas").map(card).join("");
   $("#mgrid").innerHTML = EXTRAS.filter((x) => x.cat === "combinados").map(card).join("");
-  const nc = items.filter((i) => i.key.startsWith("x|") && EXTRAS.find((x) => "x|" + x.id === i.key).cat === "combinados").reduce((s, i) => s + i.qty, 0);
-  $("[data-open-combo]").textContent = nc ? `Combinados no pedido (${nc})` : "Ver combinados";
 }
-function openCombo() {
-  renderExtras();
-  $("#combo-modal").hidden = false; document.body.classList.add("modal-open");
-  setTimeout(() => $("#combo-modal .modal__x").focus(), 50);
-}
-function closeCombo() { $("#combo-modal").hidden = true; document.body.classList.remove("modal-open"); }
-document.querySelectorAll("[data-open-combo]").forEach((b) => b.addEventListener("click", () => { comboShown = true; openCombo(); }));
-document.querySelectorAll("#combo-modal [data-close]").forEach((b) => b.addEventListener("click", closeCombo));
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#combo-modal").hidden) closeCombo(); });
 
 const onExtra = (e) => {
   const b = e.target.closest("[data-x]"); if (!b) return;
