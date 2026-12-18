@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    { "source": "/temaki", "destination": "/", "permanent": false },
+    { "source": "/temaki/:path*", "destination": "/", "permanent": false },
+    { "source": "/semanadotemaki", "destination": "/", "permanent": false },
+    { "source": "/semanadotemaki/:path*", "destination": "/", "permanent": false },
+    { "source": "/semana-do-temaki", "destination": "/", "permanent": false },
+    { "source": "/semana-do-temaki/:path*", "destination": "/", "permanent": false }
+  ]
+}
